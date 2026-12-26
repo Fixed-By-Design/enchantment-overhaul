@@ -34,7 +34,7 @@ fabricApi {
     configureTests {
         createSourceSet = true
         modId = "enchantment-overhaul-gametest"
-        enableGameTests = false
+        enableGameTests = true
         enableClientGameTests = true
         eula = true
     }

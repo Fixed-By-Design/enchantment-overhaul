@@ -62,6 +62,8 @@ These 8 enchantments (Veil, Swift Sneak, Curse of Binding, Wind Burst, Breach, L
 | Cleric | Frost Walker, Luck of the Sea |
 | Weaponsmith | Step-Up |
 
+Smiths, fletchers, fishermen and the wandering trader still sell enchanted equipment, always with one random level 1 enchantment. Curses, Mending and disabled enchantments never appear.
+
 Villager-sold books are limited to common enchantments. Rare and endgame books are found only through exploration.
 
 ![Buying a Knockback Book from a librarian](images/villager-trade.png)

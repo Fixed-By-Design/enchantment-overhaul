@@ -5,6 +5,10 @@
     "name": "Enchantment Overhaul Game Tests",
     "environment": "*",
     "entrypoints": {
+        "fabric-gametest": [
+            "com.akitain.enchantmentoverhaul.gametest.VillagerTradeTests",
+            "com.akitain.enchantmentoverhaul.gametest.NetheriteUpgradeTests"
+        ],
         "fabric-client-gametest": ["com.akitain.enchantmentoverhaul.gametest.EnchantmentOverhaulClientGameTest"]
     },
     "depends": {

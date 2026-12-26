@@ -24,10 +24,14 @@ public class LootEnchanter {
         int maxSlots = SlotSystem.getBaseMaxSlots(stack);
         if (maxSlots <= 0) return;
 
-        RandomSource random = context.getRandom();
         float chance = maxSlots * 0.03f;
-        if (random.nextFloat() >= chance) return;
+        if (context.getRandom().nextFloat() >= chance) return;
 
+        enchantOnce(stack, context);
+    }
+
+    public static void enchantOnce(ItemStack stack, LootContext context) {
+        RandomSource random = context.getRandom();
         var registry = context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         List<Holder<Enchantment>> valid = new ArrayList<>();
         for (Holder<Enchantment> entry : registry.asHolderIdMap()) {

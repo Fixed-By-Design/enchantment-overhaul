@@ -11,6 +11,7 @@
 | Piglin bartering | Reworked | Soul Speed books only, no enchanted boots |
 | Mob equipment | Difficulty-scaled | See [[Mob Equipment]] |
 | Villager trades (books) | Alive | Librarian, Cleric, Weaponsmith sell common books only (see [[Book Locations]]) |
+| Villager trades (equipment) | Reworked | One random enchantment at level 1 (see [[Book Locations]]) |
 | Repair | Disabled | [[Anvil and Grindstone]] is the only repair path |
 | /enchant | Intact | Preserved for map makers |
 

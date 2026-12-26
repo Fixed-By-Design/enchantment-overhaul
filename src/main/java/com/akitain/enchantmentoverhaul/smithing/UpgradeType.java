@@ -81,6 +81,17 @@ public enum UpgradeType implements StringRepresentable {
         }
     }
 
+    // A smithing transform copies the old item's boosted attributes, so rebuild them on the new item's own stats.
+    public static void recomputeAttributes(ItemStack stack) {
+        int honing = HONING.currentLevel(stack);
+        int grinding = GRINDING.currentLevel(stack);
+        if (honing == 0 && grinding == 0) return;
+
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, stack.getPrototype().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY));
+        addBaseAttackDamage(stack, honingDamageBonus(honing));
+        if (grinding > 0) setMiningEfficiencyBonus(stack, grindingEfficiencyBonus(grinding));
+    }
+
     // Same curve as Sharpness and Power, which honing replaces.
     public static double honingDamageBonus(int level) {
         int capped = Math.min(level, MAX_LEVEL);
