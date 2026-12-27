@@ -25,6 +25,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -52,6 +53,7 @@ public class CatalogueMenu extends AbstractContainerMenu {
     private final Set<ResourceKey<Enchantment>> unlocked;
     private final int bookshelves;
     private final boolean xpCostEnabled;
+    private final EnchantmentCosts costs;
     private ItemStack lastItem = ItemStack.EMPTY;
     private List<CatalogueEntry> entries = List.of();
     private int selectedIndex = -1;
@@ -69,6 +71,7 @@ public class CatalogueMenu extends AbstractContainerMenu {
         this.unlocked = data.unlocked();
         this.bookshelves = data.bookshelves();
         this.xpCostEnabled = data.xpCostEnabled();
+        this.costs = data.costs();
 
         this.addSlot(new Slot(this.enchantSlots, ITEM_SLOT, 9, 60) {
             @Override
@@ -84,7 +87,7 @@ public class CatalogueMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.enchantSlots, REAGENT_SLOT, 31, 60) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return EnchantmentCosts.isReagent(stack.getItem());
+                return CatalogueMenu.this.costs.isReagent(stack.getItem());
             }
         });
         this.addSlot(new Slot(this.resultSlots, 0, 20, 86) {
@@ -109,7 +112,8 @@ public class CatalogueMenu extends AbstractContainerMenu {
 
     public static ExtendedMenuProvider<CatalogueData> provider(ServerLevel level, BlockPos pos, Component title) {
         BookshelfScanner.ScanResult scan = BookshelfScanner.scan(level, pos);
-        CatalogueData data = new CatalogueData(scan.unlocked(), scan.normalBookshelves(), level.getGameRules().get(ModGameRules.ENCHANTING_XP_COST));
+        CatalogueData data = new CatalogueData(scan.unlocked(), scan.normalBookshelves(), level.getGameRules().get(ModGameRules.ENCHANTING_XP_COST),
+                level.getServer().getOrThrow(EnchantmentCostLoader.COSTS));
         return new ExtendedMenuProvider<>() {
             @Override
             public CatalogueData getScreenOpeningData(ServerPlayer player) {
@@ -187,7 +191,7 @@ public class CatalogueMenu extends AbstractContainerMenu {
 
     private boolean canAfford(CatalogueEntry entry, int level) {
         ItemStack reagent = this.enchantSlots.getItem(REAGENT_SLOT);
-        return reagent.is(EnchantmentCosts.reagent(entry.key()))
+        return reagent.is(this.reagent(entry))
                 && reagent.getCount() >= this.reagentCost(entry, level)
                 && this.player.experienceLevel >= this.xpCost(entry, level);
     }
@@ -196,12 +200,16 @@ public class CatalogueMenu extends AbstractContainerMenu {
         return EnchantmentCosts.slotCost(entry.enchantment(), level, entry.currentLevel());
     }
 
+    public Item reagent(CatalogueEntry entry) {
+        return this.costs.reagent(entry.key());
+    }
+
     public int reagentCost(CatalogueEntry entry, int level) {
-        return EnchantmentCosts.reagentCost(entry.key(), level, entry.currentLevel(), this.bookshelves);
+        return this.costs.reagentCost(entry.key(), level, entry.currentLevel(), this.bookshelves);
     }
 
     public int xpCost(CatalogueEntry entry, int level) {
-        return this.xpCostEnabled ? EnchantmentCosts.xpCost(entry.key(), level, entry.currentLevel()) : 0;
+        return this.xpCostEnabled ? this.costs.xpCost(entry.key(), level, entry.currentLevel()) : 0;
     }
 
     private void updateResult() {

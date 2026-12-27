@@ -7,7 +7,9 @@
     "entrypoints": {
         "fabric-gametest": [
             "com.akitain.enchantmentoverhaul.gametest.VillagerTradeTests",
-            "com.akitain.enchantmentoverhaul.gametest.NetheriteUpgradeTests"
+            "com.akitain.enchantmentoverhaul.gametest.NetheriteUpgradeTests",
+            "com.akitain.enchantmentoverhaul.gametest.ModdedItemTests",
+            "com.akitain.enchantmentoverhaul.gametest.DatapackCostTests"
         ],
         "fabric-client-gametest": ["com.akitain.enchantmentoverhaul.gametest.EnchantmentOverhaulClientGameTest"]
     },

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "template": "#enchantment-overhaul:smithing_templates",
-  "base": "#minecraft:enchantable/durability",
+  "base": "#enchantment-overhaul:upgradeable",
   "addition": "#enchantment-overhaul:smithing_materials",
   "result": {
     "id": "minecraft:iron_sword"

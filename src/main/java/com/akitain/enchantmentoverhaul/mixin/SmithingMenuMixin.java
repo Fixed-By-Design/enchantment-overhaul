@@ -40,9 +40,7 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
             if (!transformed.is(base.getItem())) UpgradeType.recomputeAttributes(transformed);
             return;
         }
-        if (level == 0 || base.isEmpty()) return;
-
-        if (!upgrade.appliesTo(base, this.player.level()) || upgrade.currentLevel(base) >= level) {
+        if (level == 0 || !upgrade.appliesTo(base, this.player.level()) || upgrade.currentLevel(base) >= level) {
             this.resultSlots.setItem(0, ItemStack.EMPTY);
             return;
         }

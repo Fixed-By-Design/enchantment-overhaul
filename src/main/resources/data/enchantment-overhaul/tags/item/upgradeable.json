@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#enchantment-overhaul:upgradeable/honable",
+    "#enchantment-overhaul:upgradeable/wardable",
+    "#enchantment-overhaul:upgradeable/temperable",
+    "#enchantment-overhaul:upgradeable/grindable"
+  ]
+}

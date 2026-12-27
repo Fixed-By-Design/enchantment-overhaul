@@ -80,6 +80,7 @@ public class EnchantmentOverhaulClientGameTest implements FabricClientGameTest {
 
             catalogueEnchantsAndCharges(scene);
             catalogueDocumentationScreenshot(scene);
+            datapackCostsReachTheScreen(scene);
             tooltipsAreTranslated(scene);
             upgradeCommandAppliesUpgrades(scene);
             structureLootRollsEveryPool(scene);
@@ -110,14 +111,41 @@ public class EnchantmentOverhaulClientGameTest implements FabricClientGameTest {
         scene.quickMove(CatalogueMenu.RESULT_SLOT);
         scene.close();
 
-        int emeralds = 64 - EnchantmentCosts.reagentCost(Enchantments.FORTUNE, 3, 0, bookshelves);
-        int levels = 30 - EnchantmentCosts.xpCost(Enchantments.FORTUNE, 3, 0);
+        int emeralds = 64 - EnchantmentCosts.DEFAULTS.reagentCost(Enchantments.FORTUNE, 3, 0, bookshelves);
+        int levels = 30 - EnchantmentCosts.DEFAULTS.xpCost(Enchantments.FORTUNE, 3, 0);
         scene.onServer(server -> {
             ServerPlayer player = Scene.player(server);
             ItemStack pickaxe = find(player, Items.DIAMOND_PICKAXE);
             check(ModEnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, pickaxe) == 3, "pickaxe should carry Fortune III: " + pickaxe);
             check(count(player, Items.EMERALD) == emeralds, "expected " + emeralds + " emeralds left, got " + count(player, Items.EMERALD));
             check(player.experienceLevel == levels, "expected " + levels + " levels left, got " + player.experienceLevel);
+            return null;
+        });
+    }
+
+    private static void datapackCostsReachTheScreen(Scene scene) {
+        scene.command("reload");
+        scene.context.waitTicks(40);
+        scene.resetInventory("fishing_rod", "amethyst_shard 10");
+        scene.command("experience set " + scene.player + " 30 levels");
+        scene.open(scene.enchantingTable, EnchantmentOverhaulClientGameTest::isCatalogue);
+        scene.quickMove(scene.hotbarSlot(CONTAINER_INVENTORY_START, 0));
+        scene.quickMove(scene.hotbarSlot(CONTAINER_INVENTORY_START, 1));
+
+        List<CatalogueEntry> entries = scene.context.computeOnClient(minecraft -> catalogue(minecraft).getEntries());
+        int lure = indexOf(entries, Enchantments.LURE);
+        Item reagent = scene.context.computeOnClient(minecraft -> catalogue(minecraft).reagent(entries.get(lure)));
+        check(reagent == Items.AMETHYST_SHARD, "the client should ask for amethyst, got " + reagent);
+        scene.hover(CATALOGUE_WIDTH, CATALOGUE_HEIGHT, levelButtonX(entries, lure, 2), rowCenterY(lure));
+        scene.screenshot("catalogue_datapack_cost");
+        scene.click(CATALOGUE_WIDTH, CATALOGUE_HEIGHT, levelButtonX(entries, lure, 2), rowCenterY(lure));
+        scene.quickMove(CatalogueMenu.RESULT_SLOT);
+        scene.close();
+        scene.onServer(server -> {
+            ServerPlayer player = Scene.player(server);
+            check(ModEnchantmentHelper.getItemEnchantmentLevel(Enchantments.LURE, find(player, Items.FISHING_ROD)) == 2, "rod should carry Lure II");
+            check(count(player, Items.AMETHYST_SHARD) == 7, "15 bookshelves should charge 3 amethyst, left " + count(player, Items.AMETHYST_SHARD));
+            check(player.experienceLevel == 26, "expected 26 levels left, got " + player.experienceLevel);
             return null;
         });
     }

@@ -53,3 +53,26 @@ No XP cost. The only cost is the template and the material. Any material higher 
 Warding and Tempering upgrades on armor are visible as overlays on the 3D model, tinted to match the armor material. Both overlays stack together and are compatible with vanilla cosmetic trims.
 
 ![Iron armor with Warding and Tempering overlays](images/armor-overlays.png)
+
+## Items from Other Mods
+
+The table upgrades any item listed in the matching item tag. Most modded tools, weapons and armor already are, because these tags include the vanilla `minecraft:enchantable/*` tags. A datapack can add the rest:
+
+| Tag | Upgrade |
+|---|---|
+| `enchantment-overhaul:upgradeable/honable` | Honing |
+| `enchantment-overhaul:upgradeable/wardable` | Warding |
+| `enchantment-overhaul:upgradeable/temperable` | Tempering |
+| `enchantment-overhaul:upgradeable/grindable` | Grinding |
+
+For example, `data/enchantment-overhaul/tags/item/upgradeable/honable.json` lets the table hone a knife from another mod:
+
+```json
+{
+  "values": [
+    { "id": "farmersdelight:iron_knife", "required": false }
+  ]
+}
+```
+
+`"required": false` keeps the tag valid when the other mod is not installed. The five materials and their levels are fixed.

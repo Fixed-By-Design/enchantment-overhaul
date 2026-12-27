@@ -61,7 +61,7 @@ final class Scene {
         setBlock(this.enchantingTable, "enchanting_table");
         setBlock(this.enchantingTable.offset(-2, 0, 0), chiseledBookshelf("east", "minecraft:fortune", "minecraft:silk_touch", "minecraft:mending",
                 "minecraft:vanishing_curse", "enchantment-overhaul:curse_of_fragility", "minecraft:unbreaking"));
-        setBlock(this.enchantingTable.offset(2, 0, 0), chiseledBookshelf("west", "minecraft:efficiency", "enchantment-overhaul:veil"));
+        setBlock(this.enchantingTable.offset(2, 0, 0), chiseledBookshelf("west", "minecraft:efficiency", "enchantment-overhaul:veil", "minecraft:lure"));
         for (int x = -2; x <= 2; x++) {
             setBlock(this.enchantingTable.offset(x, 0, 2), "bookshelf");
             setBlock(this.enchantingTable.offset(x, 1, 2), "bookshelf");

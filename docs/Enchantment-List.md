@@ -122,6 +122,26 @@ Mending also costs eight XP levels and three enchantment slots.
 
 Enchantments from other mods without a defined reagent use lapis lazuli at the original base cost of two per level. If a datapack raises the maximum level of a listed enchantment, its price continues using the final increment in that enchantment's table.
 
+### Changing Costs with a Datapack
+
+A datapack can set the price of any enchantment, including those from other mods. Create `data/<namespace>/enchantment-overhaul/enchantment_cost/<enchantment>.json`, where namespace and name are the enchantment's id. For example, `data/minecraft/enchantment-overhaul/enchantment_cost/fortune.json`:
+
+```json
+{
+  "reagent": "minecraft:diamond",
+  "amounts": [2, 5, 9],
+  "xp_levels": [3, 6, 10]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `reagent` | The item to pay with |
+| `amounts` | Cumulative reagent count for levels I, II, III and so on, before the bookshelf discount |
+| `xp_levels` | Optional. Cumulative XP levels, `0` for free. Without it, the enchantment keeps its usual XP cost |
+
+Levels past the end of a list continue its final increment. Keep amounts within one stack, since the table has a single reagent slot. Enchantments without a file keep the prices above. A file with a mistake is skipped and reported in the server log. `/reload` applies changes the next time a player opens the table.
+
 ## Enchanted Book Display
 
 Enchanted books display as "<Enchantment> Book" in light purple (e.g., "Flame Book", "Fortune III Book"). Cursed books show in red. The original "Enchanted Book" label appears as a gray italic subtitle in the tooltip.
