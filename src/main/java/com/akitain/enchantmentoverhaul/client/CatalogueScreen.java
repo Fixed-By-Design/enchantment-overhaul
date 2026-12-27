@@ -4,7 +4,6 @@ import com.akitain.enchantmentoverhaul.EnchantmentOverhaul;
 import com.akitain.enchantmentoverhaul.enchant.BookshelfScanner;
 import com.akitain.enchantmentoverhaul.enchant.CatalogueMenu;
 import com.akitain.enchantmentoverhaul.enchant.CatalogueMenu.CatalogueEntry;
-import com.akitain.enchantmentoverhaul.enchant.EnchantmentCosts;
 import com.akitain.enchantmentoverhaul.enchant.SlotSystem;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.ArrayList;
@@ -260,7 +259,7 @@ public class CatalogueScreen extends AbstractContainerScreen<CatalogueMenu> {
     private List<Component> costTooltip(CatalogueEntry entry, int level) {
         ItemStack item = this.menu.getSlot(CatalogueMenu.ITEM_SLOT).getItem();
         ItemStack reagent = this.menu.getSlot(CatalogueMenu.REAGENT_SLOT).getItem();
-        ItemStack requiredReagent = new ItemStack(EnchantmentCosts.reagent(entry.key()));
+        ItemStack requiredReagent = new ItemStack(this.menu.reagent(entry));
         int reagentCost = this.menu.reagentCost(entry, level);
         int xpCost = this.menu.xpCost(entry, level);
         int slotCost = this.menu.slotCost(entry, level);

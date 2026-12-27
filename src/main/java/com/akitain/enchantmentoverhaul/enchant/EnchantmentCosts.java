@@ -1,21 +1,35 @@
 package com.akitain.enchantmentoverhaul.enchant;
 
 import java.util.Arrays;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import org.jetbrains.annotations.Nullable;
 
 import static java.util.Map.entry;
 
-public class EnchantmentCosts {
+public record EnchantmentCosts(Map<ResourceKey<Enchantment>, EnchantmentCost> overrides) {
 
-    private static final Map<ResourceKey<Enchantment>, ReagentCost> REAGENTS = Map.ofEntries(
+    public static final EnchantmentCosts DEFAULTS = new EnchantmentCosts(Map.of());
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, EnchantmentCosts> STREAM_CODEC = ByteBufCodecs
+            .<RegistryFriendlyByteBuf, ResourceKey<Enchantment>, EnchantmentCost, Map<ResourceKey<Enchantment>, EnchantmentCost>>map(
+                    HashMap::new, ResourceKey.streamCodec(Registries.ENCHANTMENT), EnchantmentCost.STREAM_CODEC)
+            .map(EnchantmentCosts::new, EnchantmentCosts::overrides);
+
+    private static final Map<ResourceKey<Enchantment>, EnchantmentCost> REAGENTS = Map.ofEntries(
             entry(Enchantments.FIRE_ASPECT, cost(Items.BLAZE_POWDER, 4, 8)),
             entry(Enchantments.FLAME, cost(Items.BLAZE_POWDER, 4)),
             entry(Enchantments.CHANNELING, cost(Items.LIGHTNING_ROD, 4)),
@@ -60,34 +74,25 @@ public class EnchantmentCosts {
 
     private static final int[] XP_BY_LEVEL = {0, 2, 4, 7, 10};
 
-    private record ReagentCost(Item item, List<Integer> cumulativeCosts) {
-        int baseCost(int level) {
-            if (level <= 0) return 0;
-            int size = cumulativeCosts.size();
-            if (level <= size) return cumulativeCosts.get(level - 1);
-            // Datapacks can raise vanilla max levels. Continue the final increment
-            // instead of making those extra levels free or charging less than before.
-            int last = cumulativeCosts.get(size - 1);
-            int increment = size > 1 ? last - cumulativeCosts.get(size - 2) : last;
-            return last + (level - size) * increment;
-        }
+    private static EnchantmentCost cost(Item item, int... cumulativeCosts) {
+        return new EnchantmentCost(item, Arrays.stream(cumulativeCosts).boxed().toList(), Optional.empty());
     }
 
-    private static ReagentCost cost(Item item, int... cumulativeCosts) {
-        return new ReagentCost(item, Arrays.stream(cumulativeCosts).boxed().toList());
+    private @Nullable EnchantmentCost find(ResourceKey<Enchantment> key) {
+        return this.overrides.getOrDefault(key, REAGENTS.get(key));
     }
 
-    public static Item reagent(ResourceKey<Enchantment> key) {
-        ReagentCost cost = REAGENTS.get(key);
-        return cost == null ? Items.LAPIS_LAZULI : cost.item();
+    public Item reagent(ResourceKey<Enchantment> key) {
+        EnchantmentCost cost = this.find(key);
+        return cost == null ? Items.LAPIS_LAZULI : cost.reagent();
     }
 
-    public static int baseReagentCost(ResourceKey<Enchantment> key, int level) {
-        ReagentCost cost = REAGENTS.get(key);
-        return cost == null ? Math.max(0, level) * 2 : cost.baseCost(level);
+    public int baseReagentCost(ResourceKey<Enchantment> key, int level) {
+        EnchantmentCost cost = this.find(key);
+        return cost == null ? Math.max(0, level) * 2 : cost.amount(level);
     }
 
-    public static int reagentCost(ResourceKey<Enchantment> key, int level, int normalBookshelves) {
+    public int reagentCost(ResourceKey<Enchantment> key, int level, int normalBookshelves) {
         int shelves = Math.clamp(normalBookshelves, 0, BookshelfScanner.MAX_DISCOUNT_BOOKSHELVES);
         int denominator = BookshelfScanner.MAX_DISCOUNT_BOOKSHELVES * 2;
         // Round cumulative prices before subtracting them for upgrades, so paying
@@ -95,14 +100,20 @@ public class EnchantmentCosts {
         return Math.ceilDiv(baseReagentCost(key, level) * (denominator - shelves), denominator);
     }
 
-    public static int xpCost(ResourceKey<Enchantment> key, int level) {
+    public int xpCost(ResourceKey<Enchantment> key, int level) {
+        EnchantmentCost cost = this.find(key);
+        return cost == null ? defaultXpCost(key, level) : cost.xp(level).orElseGet(() -> defaultXpCost(key, level));
+    }
+
+    private static int defaultXpCost(ResourceKey<Enchantment> key, int level) {
         if (key.equals(Enchantments.MENDING)) return 8;
         if (level >= XP_BY_LEVEL.length) return XP_BY_LEVEL[XP_BY_LEVEL.length - 1];
         return XP_BY_LEVEL[level];
     }
 
-    public static boolean isReagent(Item item) {
-        return item == Items.LAPIS_LAZULI || REAGENTS.values().stream().anyMatch(cost -> cost.item() == item);
+    public boolean isReagent(Item item) {
+        if (item == Items.LAPIS_LAZULI) return true;
+        return Stream.concat(REAGENTS.keySet().stream(), this.overrides.keySet().stream()).anyMatch(key -> this.reagent(key) == item);
     }
 
     public static int slotCost(Holder<Enchantment> enchantment, int level) {
@@ -114,12 +125,12 @@ public class EnchantmentCosts {
         return Math.max(0, slotCost(enchantment, newLevel) - slotCost(enchantment, oldLevel));
     }
 
-    public static int reagentCost(ResourceKey<Enchantment> key, int newLevel, int oldLevel, int normalBookshelves) {
+    public int reagentCost(ResourceKey<Enchantment> key, int newLevel, int oldLevel, int normalBookshelves) {
         if (oldLevel <= 0) return reagentCost(key, newLevel, normalBookshelves);
         return Math.max(0, reagentCost(key, newLevel, normalBookshelves) - reagentCost(key, oldLevel, normalBookshelves));
     }
 
-    public static int xpCost(ResourceKey<Enchantment> key, int newLevel, int oldLevel) {
+    public int xpCost(ResourceKey<Enchantment> key, int newLevel, int oldLevel) {
         if (oldLevel <= 0) return xpCost(key, newLevel);
         return Math.max(0, xpCost(key, newLevel) - xpCost(key, oldLevel));
     }
